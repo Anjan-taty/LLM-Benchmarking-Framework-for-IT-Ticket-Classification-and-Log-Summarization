@@ -1,0 +1,59 @@
+# Byte-compiled / cache / pytest
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ipynb_checkpoints/
+
+# Virtual environments
+venv/
+.venv/
+env/
+
+# Archives & compressed dumps
+*.zip
+*.tar.gz
+*.tgz
+
+# Raw HuggingFace Dataset, JSONL Splits & Large Memory-Mapped Chunk Caches
+data/raw/
+data/splits/
+data/cache/
+
+# Keep small trained tokenizer vocabularies (~2 KB to 240 KB) tracked for reproducibility
+!data/README.md
+!data/tokenizers/
+!data/tokenizers/**
+
+# Exclude heavy PyTorch binary checkpoints (.pt files up to 120.1 MB) and pilot scratch runs
+outputs/checkpoints/
+outputs/runs_pilot/
+outputs/pilot_test/
+outputs/smoke_test/
+*.pt
+*.pth
+*.tmp
+
+# Explicitly track lightweight official research outputs so readers can inspect results
+!outputs/summaries/
+!outputs/summaries/*.json
+!outputs/metrics/
+!outputs/metrics/*.csv
+!outputs/generations/
+!outputs/generations/*.json
+!outputs/plots/
+!outputs/plots/*.png
+!outputs/logs/
+!outputs/logs/**
+
+# Credentials, secrets & OS / IDE files
+.env
+*.pem
+*.key
+credentials.json
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
