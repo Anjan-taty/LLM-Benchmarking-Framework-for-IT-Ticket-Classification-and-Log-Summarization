@@ -1,0 +1,20 @@
+run_id: "gpt_2m_bpe_s42"
+tokenizer:
+  type: "bpe"
+  vocab_size: 8000
+
+model:
+  architecture: "gpt"
+  block_size: 128
+  n_layers: 5
+  d_model: 128
+  n_heads: 4
+  d_ff: 487
+  dropout: 0.0
+  bias: true
+  tied_embeddings: true
+  target_parameters: 2000000
+
+training:
+  lr: 0.0008
+

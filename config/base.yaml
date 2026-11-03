@@ -1,0 +1,50 @@
+project_name: "GPT-Next-Token-Research"
+architecture: "gpt"
+seed: 42
+deterministic: true
+
+paths:
+  raw_dir: "data/raw"
+  splits_dir: "data/splits"
+  tokenizers_dir: "data/tokenizers"
+  cache_dir: "data/cache"
+  external_tok_cache: "/content/tok_cache"
+  out_root: "outputs"
+
+dataset:
+  hf_dataset_name: "roneneldan/TinyStories"
+  val_story_count_ref: 21990
+  test_story_count_ref: 89441
+  block_size: 128
+  max_train_cache_stories: 300000
+  tokenizer_train_stories: null
+
+training:
+  token_budget: 20000000
+  effective_batch_size: 64
+  physical_batch_size: 32
+  block_size: 128
+  lr: 0.001
+  min_lr_frac: 0.1
+  warmup_frac: 0.05
+  weight_decay: 0.01
+  betas: [0.9, 0.95]
+  grad_clip: 1.0
+  dropout: 0.0
+  amp: true
+  eval_every_tokens: 2000000
+  matched_char_milestones: [5000000, 10000000, 15000000, 20000000]
+  eval_stories_subset: 2000
+  final_eval: true
+  log_every_steps: 50
+  num_workers: 0
+
+generation:
+  benchmark_lengths: [32, 64, 128, 256, 512]
+  default_prompts:
+    - "Once upon a time, there was a little"
+    - "One day, Lily went to the park and saw"
+    - "Tom wanted to build a big"
+  temperature: 0.8
+  top_k: 40
+  top_p: 0.9

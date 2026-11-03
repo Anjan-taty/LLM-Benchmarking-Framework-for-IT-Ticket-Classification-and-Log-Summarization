@@ -1,0 +1,20 @@
+run_id: "gpt_char_s42"
+tokenizer:
+  type: "character"
+  vocab_size: 100  # Dynamically updated to exact training-set character count
+
+model:
+  architecture: "gpt"
+  block_size: 128
+  n_layers: 5
+  d_model: 128
+  n_heads: 4
+  d_ff: 496
+  dropout: 0.0
+  bias: true
+  tied_embeddings: true
+  target_parameters: 1000000
+
+training:
+  lr: 0.001
+
