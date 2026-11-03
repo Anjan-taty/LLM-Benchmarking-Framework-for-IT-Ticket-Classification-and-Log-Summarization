@@ -1,166 +1,96 @@
-# Final Research Report Summary
-
-1. **Project Overview & Problem Statement**: Evaluated autoregressive next-token prediction with a custom GPT-2-style pre-LayerNorm Transformer across Character ($V=100$), Word ($V=10,000$), and Byte-Level BPE ($V=8,000$) tokenization at a 1M-parameter baseline, plus a 1M–10M BPE parameter scaling study on `roneneldan/TinyStories`.
-2. **Dataset & Preprocessing**: Verified deterministic split (`21,990` validation stories / `19,190,318` chars; `89,441` test stories / `80,193,987` chars) with story-boundary-preserving 128-token chunking and streaming memory-mapped caches.
-3. **Stage 1 Tokenizer Findings (1M Budget)**: Word (`0.9690` test BPC) and BPE (`0.9710` test BPC) reduce Bits-Per-Character by `~29.6%` relative to Character tokenization (`1.3775` test BPC) at 20M tokens, and by `~0.20` BPC even at a matched 20M-character training exposure (`1.1603` and `1.1689` vs. `1.3671` val BPC).
-4. **Cross-Architecture Comparison (1M BPE)**: Our 1M BPE GPT-2 (`0.9710` test BPC, `15.66` test PPL, `42.98%` Top-1) outperforms the 1M BPE FFN (`1.0514` BPC, `19.52` PPL) and 1M BPE LSTM (`1.0284` BPC, `18.28` PPL) baselines trained under the same 20M-token protocol.
-5. **Stage 2 BPE Scaling Findings (1M → 2M → 5M → 10M)**: Scaling BPE parameters monotonically reduces Test BPC (`0.9710 → 0.8989 → 0.8246 → 0.7909`, `-18.55%` total) and Test Perplexity (`15.66 → 9.40`, `-40.0%` total) while increasing Top-1 accuracy from `42.98%` to `50.20%`, with diminishing marginal returns per added million parameters under the fixed 20M-token budget.
-6. **Complete Analysis Reference**: See [`docs/EVALUATION_AND_RESULTS.md`](../docs/EVALUATION_AND_RESULTS.md) for the full 14-section analysis.
-
-```
+# 📘 Final Research Report Summary
 
-Last instructions:
+## 1. 🎯 Project Overview and Problem Statement
 
-# TASK: Prepare and Publish My GPT Research Project to GitHub in 9 Controlled Batches
-
-You are my local coding and GitHub publishing agent. You are running on my Windows laptop through VS Code, and my GitHub account is already linked to VS Code.
-
-Your responsibility is to clean the existing project repository, prepare GitHub documentation, create a GitHub repository under my authenticated account, and publish the project in approximately 1.5 hours through 9 controlled batches.
-
-## PROJECT DETAILS
-
-Project folder:
-
-`D:\CS SUBJECTS COLLEGE\LLM\Next Word Generator`
-
-Suggested GitHub repository name:
-
-`next-token-prediction-research`
-
-Project title:
-
-**A Comparative Analysis of Next Token Prediction Across Different Language Model Architectures**
-
-This repository contains our GPT implementation and six completed experiments:
-
-1. Character GPT — 1M
-2. Word GPT — 1M
-3. BPE GPT — 1M
-4. BPE GPT — 2M
-5. BPE GPT — 5M
-6. BPE GPT — 10M
-
-The project uses PyTorch, TinyStories, three tokenization methods, and a GPT-2-style decoder architecture.
-
----
-
-# PHASE 1 — AUDIT AND CLEAN THE EXISTING PROJECT
-
-Before making any changes:
-
-1. Open the project directory.
-2. Inspect the complete directory structure.
-3. Identify all existing `.gitignore` files.
-4. Identify existing README files.
-5. Identify source code, scripts, configurations, tests, notebooks, tokenizers, datasets, logs, summaries, checkpoints, plots, and generated samples.
-6. Inspect `requirements.txt` and `pytest.ini`.
-7. Identify duplicate, temporary, obsolete, and unnecessary generated files.
-8. Check the size of every major directory and unusually large file.
-
-### Important cleaning rules
-
-There are multiple Git ignore files and unnecessary generated files in the project.
-
-Consolidate the Git ignore rules into one appropriate root `.gitignore`, unless a nested `.gitignore` is genuinely required.
-
-Remove redundant ignore rules and duplicated files only after verifying that they are not needed.
-
-Do not delete useful source code or project data.
-
-Do not delete or overwrite the original project ZIP, official experiment results, checkpoints, tokenizer assets, or source files during cleanup.
-
-Use a safe cleanup process:
-- First identify unnecessary files.
-- Report what should be excluded.
-- Preserve original files.
-- Only remove files that are demonstrably disposable.
-- Never remove required files simply because they are large.
-
-### Files that must not be committed
-
-Exclude:
-- `.venv/`
-- `venv/`
-- `env/`
-- `__pycache__/`
-- `.pytest_cache/`
-- `.ipynb_checkpoints/`
-- Temporary logs and temporary checkpoints.
-- `.tmp` files.
-- Raw downloaded dataset caches.
-- Large preprocessed dataset caches.
-- Unnecessary duplicate ZIP archives.
-- Credentials, API keys, and `.env` files.
-- Local IDE and operating-system temporary files.
-
-Do not accidentally ignore the source code, tokenizer assets, configuration files, notebooks, or curated research results.
-
----
-
-# PHASE 2 — PREPARE ROOT README AND DOCUMENTATION
-
-If `README.md` does not exist, create it immediately with a professional project title, short overview, and initial project structure.
-
-If it already exists, preserve useful information and prepare it for the final comprehensive version.
-
-Create these files:
-
-1. `README.md`
-2. `docs/EVALUATION_AND_RESULTS.md`
-3. `docs/REPOSITORY_GUIDE.md`
-4. `data/README.md`
-5. `.gitignore`
-
-The final README must include:
-- Project overview.
-- Research objectives.
-- Experimental design.
-- Dataset and tokenizers.
-- GPT architecture.
-- Training methodology.
-- Evaluation metrics.
-- Six experiment overview.
-- Installation instructions.
-- PyTorch installation before remaining requirements.
-- Windows virtual environment setup.
-- Linux/macOS virtual environment setup.
-- Local execution instructions.
-- Google Colab execution instructions.
-- How to generate text.
-- How to evaluate models.
-- How to generate plots.
-- Project directory structure.
-- Output directory explanation.
-- Reproducibility.
-- Limitations and future work.
-
-For PyTorch installation, refer to the official installation selector:
-
-https://pytorch.org/get-started/locally/
-
-Do not overwrite Colab's preinstalled PyTorch unnecessarily.
-
-Explain that users should create a virtual environment and install the correct PyTorch CPU/CUDA build before installing the remaining dependencies.
-
-The evaluation document must contain the actual measured results of all six experiments, including parameter counts, training/validation/test metrics, BPC, perplexity, training time, throughput, memory usage where available, and generated sample analysis.
-
-Explain why we compared the three tokenizers at 1M and why we scaled only BPE to 2M, 5M, and 10M.
-
-Explain what changed with increasing parameter count, whether the improvements were consistent, and what conclusions the results actually support.
-
-Do not fabricate missing results.
-
-Use the actual source code and experiment summaries. Do not rely on guessed file paths.
-
----
-
-# PHASE 3 — PREPARE THE GITHUB REPOSITORY
-
-Use my existing authenticated GitHub account through VS Code or GitHub CLI.
-
-First verify whether GitHub authentication is available.
-
-Use:
-
-```powershell
-gh auth status
+This project investigates autoregressive next-token prediction using a custom GPT-2-style, pre-LayerNorm Transformer architecture.
+
+We evaluated three tokenization strategies at an approximately 1M-parameter baseline:
+
+- Character-level tokenization (V = 100)
+- Word-level tokenization (V = 10,000)
+- Byte-Level BPE tokenization (V = 8,000)
+
+Additionally, we conducted a BPE-based model scaling study ranging from 1M to 10M parameters using the `roneneldan/TinyStories` dataset.
+
+## 2. 📂 Dataset and Preprocessing
+
+The experiments use the TinyStories dataset with deterministic train, validation, and test splits.
+
+The evaluation splits contain:
+
+| Split | Stories | Characters |
+|---|---:|---:|
+| Validation | 21,990 | 19,190,318 |
+| Test | 89,441 | 80,193,987 |
+
+Preprocessing includes:
+
+- Story-boundary-preserving chunking with a context length of 128 tokens.
+- Streaming data processing.
+- Memory-mapped caches for efficient training.
+- Consistent preprocessing and evaluation protocols across experiments.
+
+## 3. 🔤 Stage 1: Tokenization Comparison
+
+All three GPT models were trained with approximately 1M parameters under a fixed budget of 20 million training tokens.
+
+| Tokenization | Test BPC |
+|---|---:|
+| Character | 1.3775 |
+| Word | **0.9690** |
+| Byte-Level BPE | 0.9710 |
+
+**Key findings:**
+
+- Word and BPE tokenization achieved substantially lower Bits Per Character (BPC) than character-level tokenization.
+- Word tokenization improved test BPC by approximately **29.6%** compared with character tokenization.
+- BPE achieved a comparable result, with only a small difference from Word tokenization.
+
+At a matched training exposure of 20 million characters, Word and BPE also showed better validation BPC:
+
+- Word: 1.1603
+- BPE: 1.1689
+- Character: 1.3671
+
+This suggests that tokenization strategy has a significant effect on prediction performance.
+
+## 4. 🏗️ Cross-Architecture Comparison
+
+Using the same BPE tokenizer and 1M-parameter budget, GPT was compared against FFN and LSTM baselines under the same 20-million-token training protocol.
+
+| Architecture | Test BPC | Test PPL |
+|---|---:|---:|
+| GPT-2 | **0.9710** | **15.66** |
+| LSTM | 1.0284 | 18.28 |
+| FFN | 1.0514 | 19.52 |
+
+**Key finding:** The GPT model achieved the lowest test BPC and perplexity among the three evaluated architectures.
+
+## 5. 📈 Stage 2: BPE Model Scaling
+
+The BPE tokenizer was kept fixed while GPT model size increased from 1M to 10M parameters.
+
+| Model Size | Test BPC | Test PPL | Top-1 Accuracy |
+|---|---:|---:|---:|
+| 1M | 0.9710 | 15.66 | 42.98% |
+| 2M | 0.8989 | — | 45.81% |
+| 5M | 0.8246 | — | 48.81% |
+| 10M | **0.7909** | **9.40** | **50.20%** |
+
+**Key findings:**
+
+- Test BPC decreased consistently as model size increased.
+- Test BPC improved by approximately **18.55%** between the 1M and 10M models.
+- Test perplexity decreased by approximately **40%**.
+- Top-1 accuracy increased from 42.98% to 50.20%.
+- The improvements showed diminishing marginal returns as additional parameters were introduced under the fixed training-token budget.
+
+## 6. 📊 Complete Evaluation and Analysis
+
+For the detailed 14-section evaluation, including experiment configurations, metrics, comparisons, and visualizations, refer to:
+
+[**📄 Evaluation and Results — `docs/EVALUATION_AND_RESULTS.md`**](../docs/EVALUATION_AND_RESULTS.md)
+
+---
+
+**Overall Conclusion:** The experiments demonstrate that tokenization strategy and model size both influence GPT next-token prediction performance. Word and BPE tokenization substantially outperform character-level tokenization in the tested baseline, while increasing BPE GPT model size improves prediction performance under the fixed training budget. The cross-architecture comparison also shows that GPT outperforms the evaluated FFN and LSTM baselines.
